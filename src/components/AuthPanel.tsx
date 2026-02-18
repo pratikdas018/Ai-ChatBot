@@ -3,13 +3,53 @@
 // Firebase Google login UI using client-side auth only.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { onAuthStateChanged, signInWithPopup } from "firebase/auth";
+import type { FirebaseError } from "firebase/app";
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+} from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import Loader from "@/components/Loader";
 import { clientAuth, clientDb, googleProvider } from "@/lib/firebase-client";
 
 interface AuthPanelProps {
   mode: "login" | "register";
+}
+
+function getFirebaseAuthCode(error: unknown) {
+  return (
+    (error as Partial<FirebaseError> | null)?.code?.toLowerCase().trim() ?? ""
+  );
+}
+
+function shouldFallbackToRedirect(error: unknown) {
+  const code = getFirebaseAuthCode(error);
+  return code === "auth/popup-blocked" || code === "auth/web-storage-unsupported";
+}
+
+function toAuthErrorMessage(error: unknown) {
+  const code = getFirebaseAuthCode(error);
+
+  if (code === "auth/unauthorized-domain") {
+    const domain =
+      typeof window !== "undefined" ? window.location.hostname : "your domain";
+    return `This domain (${domain}) is not authorized in Firebase Authentication. Add it in Firebase Console -> Authentication -> Settings -> Authorized domains, then retry.`;
+  }
+
+  if (code === "auth/popup-closed-by-user") {
+    return "Sign-in popup was closed before completing login.";
+  }
+
+  if (code === "auth/network-request-failed") {
+    return "Network error during sign-in. Check your connection and try again.";
+  }
+
+  if (code === "auth/operation-not-allowed") {
+    return "Google provider is disabled in Firebase Authentication. Enable Google sign-in in Firebase Console.";
+  }
+
+  return error instanceof Error ? error.message : "Authentication failed.";
 }
 
 export default function AuthPanel({ mode }: AuthPanelProps) {
@@ -54,9 +94,17 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
       router.push("/chat");
       router.refresh();
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Authentication failed.";
-      setError(message);
+      if (shouldFallbackToRedirect(err)) {
+        try {
+          await signInWithRedirect(clientAuth, googleProvider);
+          return;
+        } catch (redirectError) {
+          setError(toAuthErrorMessage(redirectError));
+          return;
+        }
+      }
+
+      setError(toAuthErrorMessage(err));
     } finally {
       setLoading(false);
     }

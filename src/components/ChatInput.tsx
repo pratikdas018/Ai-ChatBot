@@ -93,9 +93,9 @@ export default function ChatInput({
   return (
     <form
       onSubmit={submitMessage}
-      className="border-t border-slate-700/70 bg-slate-900/40 p-4 backdrop-blur"
+      className="border-t border-slate-700/70 bg-slate-900/40 p-3 backdrop-blur sm:p-4"
     >
-      <div className="glass-panel panel-glow mx-auto flex max-w-4xl items-end gap-3 rounded-2xl p-3">
+      <div className="glass-panel panel-glow mx-auto flex max-w-4xl flex-col gap-2 rounded-2xl p-3 sm:flex-row sm:items-end sm:gap-3">
         <textarea
           rows={1}
           value={value}
@@ -108,47 +108,49 @@ export default function ChatInput({
             }
           }}
           placeholder="Ask NeuroChat anything..."
-          className="max-h-40 min-h-10 flex-1 resize-y bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
+          className="max-h-40 min-h-10 w-full flex-1 resize-y bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
         />
-        <label className="mono sr-only" htmlFor="model-select">
-          Model
-        </label>
-        <select
-          id="model-select"
-          value={selectedModel}
-          onChange={(event) => onChangeModel(event.target.value)}
-          disabled={isLoading}
-          className="mono rounded-xl border border-slate-600/70 bg-slate-900/70 px-2 py-2 text-[11px] uppercase tracking-[0.08em] text-slate-200 outline-none transition hover:border-cyan-400/60 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {modelOptions.map((model) => (
-            <option key={model} value={model}>
-              {model}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => {
-            if (isListening) {
-              stopListening();
-            } else {
-              startVoiceCapture();
-            }
-          }}
-          disabled={!isSupported || isLoading}
-          className="rounded-xl border border-slate-600/70 bg-slate-900/70 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/60 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isListening ? "Stop" : "Voice"}
-        </button>
-        <button
-          type="submit"
-          disabled={isLoading || !value.trim()}
-          className="rounded-xl bg-gradient-to-r from-cyan-300 to-sky-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Send
-        </button>
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:flex-nowrap">
+          <label className="mono sr-only" htmlFor="model-select">
+            Model
+          </label>
+          <select
+            id="model-select"
+            value={selectedModel}
+            onChange={(event) => onChangeModel(event.target.value)}
+            disabled={isLoading}
+            className="mono min-w-[150px] flex-1 rounded-xl border border-slate-600/70 bg-slate-900/70 px-2 py-2 text-[11px] uppercase tracking-[0.08em] text-slate-200 outline-none transition hover:border-cyan-400/60 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
+          >
+            {modelOptions.map((model) => (
+              <option key={model} value={model}>
+                {model}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => {
+              if (isListening) {
+                stopListening();
+              } else {
+                startVoiceCapture();
+              }
+            }}
+            disabled={!isSupported || isLoading}
+            className="rounded-xl border border-slate-600/70 bg-slate-900/70 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/60 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isListening ? "Stop" : "Voice"}
+          </button>
+          <button
+            type="submit"
+            disabled={isLoading || !value.trim()}
+            className="w-full rounded-xl bg-gradient-to-r from-cyan-300 to-sky-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          >
+            Send
+          </button>
+        </div>
       </div>
-      <p className="mono mx-auto mt-2 max-w-4xl text-[11px] uppercase tracking-[0.12em] text-slate-500">
+      <p className="mono mx-auto mt-2 max-w-4xl text-[10px] uppercase tracking-[0.12em] text-slate-500 sm:text-[11px]">
         Press Enter to send, Shift + Enter for a new line. {value.length}/{maxLength}
       </p>
       {isListening ? (

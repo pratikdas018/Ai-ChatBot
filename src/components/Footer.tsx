@@ -44,9 +44,9 @@ export default function Footer({ compact = false }: FooterProps) {
     return (
       <footer className="relative mt-2 overflow-hidden rounded-b-3xl border-t border-slate-700/60 bg-slate-950/70 px-4 py-3 backdrop-blur">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/70 to-transparent" />
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 text-[11px] text-slate-400">
-          <span>© 2026 NeuroChat AI</span>
-          <span className="mono uppercase tracking-[0.14em] text-slate-500">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-1 text-center text-[10px] text-slate-400 sm:flex-row sm:gap-3 sm:text-left sm:text-[11px]">
+          <span>Copyright 2026 NeuroChat AI</span>
+          <span className="mono uppercase tracking-[0.12em] text-slate-500 sm:tracking-[0.14em]">
             Crafted with Intelligence by Pratik Das
           </span>
         </div>
@@ -115,7 +115,7 @@ export default function Footer({ compact = false }: FooterProps) {
 
       <div className="mx-auto mt-8 w-full max-w-6xl border-t border-slate-700/60 pt-5">
         <div className="flex flex-col items-center justify-between gap-2 text-center text-xs text-slate-400 sm:flex-row sm:text-left">
-          <p>© 2026 NeuroChat AI</p>
+          <p>Copyright 2026 NeuroChat AI</p>
           <p className="mono uppercase tracking-[0.14em] text-slate-500">
             Crafted with Intelligence by Pratik Das
           </p>
