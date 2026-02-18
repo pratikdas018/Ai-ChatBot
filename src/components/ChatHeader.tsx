@@ -9,16 +9,12 @@ interface ChatHeaderProps {
   name?: string | null;
   email?: string | null;
   image?: string | null;
-  onOpenSidebar?: () => void;
-  onCreateConversation?: () => Promise<void>;
 }
 
 export default function ChatHeader({
   name,
   email,
   image,
-  onOpenSidebar,
-  onCreateConversation,
 }: ChatHeaderProps) {
   const router = useRouter();
 
@@ -31,22 +27,6 @@ export default function ChatHeader({
   return (
     <header className="flex items-center justify-between gap-3 border-b border-slate-700/70 bg-slate-900/45 px-3 py-3 backdrop-blur sm:px-6 sm:py-4">
       <div className="min-w-0">
-        <div className="mb-2 flex items-center gap-2 md:hidden">
-          <button
-            type="button"
-            onClick={onOpenSidebar}
-            className="rounded-lg border border-slate-600/70 bg-slate-900/55 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:bg-slate-800/80"
-          >
-            Chats
-          </button>
-          <button
-            type="button"
-            onClick={() => void onCreateConversation?.()}
-            className="rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-1.5 text-xs font-medium text-cyan-100 transition hover:bg-cyan-500/25"
-          >
-            New
-          </button>
-        </div>
         <h1 className="text-lg font-semibold text-white sm:text-xl">NeuroChat</h1>
         <p className="mono text-[11px] uppercase tracking-[0.18em] text-slate-400">
           AI Chatbot Workspace
