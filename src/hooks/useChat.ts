@@ -2,6 +2,7 @@
 
 // Client hook that manages Firebase conversations, Firestore persistence, and streaming responses.
 import { useCallback, useEffect, useState } from "react";
+import { onAuthStateChanged, type User } from "firebase/auth";
 import {
   collection,
   deleteDoc,
@@ -15,7 +16,7 @@ import {
   where,
 } from "firebase/firestore";
 import { CHAT_MODEL_OPTIONS, getDefaultChatModel } from "@/constants/models";
-import { clientDb } from "@/lib/firebase-client";
+import { clientAuth, clientDb } from "@/lib/firebase-client";
 import type { ChatMessage, Conversation, MessageRole } from "@/types/chat";
 
 interface UseChatResult {
@@ -49,6 +50,7 @@ const CLIENT_MAX_USER_MESSAGE_LENGTH =
   Number.isFinite(clientMessageLimitRaw) && clientMessageLimitRaw > 0
     ? clientMessageLimitRaw
     : 2000;
+const CONVERSATION_PREVIEW_LENGTH = 300;
 
 const STOP_WORDS = new Set([
   "the",
@@ -162,7 +164,7 @@ function toReadableError(error: unknown) {
       : "";
 
   if (code.includes("permission-denied")) {
-    return "Firestore permission denied. Publish Firestore rules for authenticated users.";
+    return "Firestore permission denied. Publish Firestore rules and verify Vercel Firebase env values match the same Firebase project.";
   }
 
   if (code.includes("failed-precondition")) {
@@ -174,6 +176,40 @@ function toReadableError(error: unknown) {
   }
 
   return error instanceof Error ? error.message : "Unexpected chat error.";
+}
+
+async function waitForAuthUser(timeoutMs = 7000) {
+  const existing = clientAuth.currentUser;
+  if (existing) {
+    return existing;
+  }
+
+  return new Promise<User | null>((resolve) => {
+    const timeout = window.setTimeout(() => {
+      unsubscribe();
+      resolve(null);
+    }, timeoutMs);
+
+    const unsubscribe = onAuthStateChanged(clientAuth, (user) => {
+      window.clearTimeout(timeout);
+      unsubscribe();
+      resolve(user);
+    });
+  });
+}
+
+async function ensureFirestoreAuth(expectedUserId: string) {
+  const currentUser = clientAuth.currentUser ?? (await waitForAuthUser());
+
+  if (!currentUser) {
+    throw new Error("Authentication session is not ready. Please sign in again.");
+  }
+
+  if (currentUser.uid !== expectedUserId) {
+    throw new Error("Authenticated user mismatch. Verify Firebase project env values.");
+  }
+
+  await currentUser.getIdToken();
 }
 
 export function useChat(
@@ -194,6 +230,8 @@ export function useChat(
   const [error, setError] = useState<string | null>(null);
 
   const loadConversations = useCallback(async () => {
+    await ensureFirestoreAuth(userId);
+
     const conversationsRef = collection(clientDb, "conversations");
     const conversationQuery = query(conversationsRef, where("userId", "==", userId));
     const snapshot = await getDocs(conversationQuery);
@@ -404,8 +442,11 @@ export function useChat(
         (entry) => entry.id === conversationId,
       );
       const conversationModel = selectedModel;
+      const messagePreview = message.slice(0, CONVERSATION_PREVIEW_LENGTH);
 
       try {
+        await ensureFirestoreAuth(userId);
+
         if (!conversationId) {
           const newConversationRef = doc(collection(clientDb, "conversations"));
           conversationId = newConversationRef.id;
@@ -416,7 +457,7 @@ export function useChat(
             title: message.slice(0, 48),
             createdAt: now,
             updatedAt: now,
-            lastMessage: message,
+            lastMessage: messagePreview,
             model: conversationModel,
             tags: derivedTags,
           } as Conversation);
@@ -466,7 +507,7 @@ export function useChat(
           doc(clientDb, "conversations", conversationId),
           {
             updatedAt: now,
-            lastMessage: message,
+            lastMessage: messagePreview,
             model: conversationModel,
             tags: mergeTags(existingConversation?.tags, derivedTags),
             title: existingConversation?.title ? existingConversation.title : message.slice(0, 48),

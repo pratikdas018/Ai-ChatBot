@@ -26,8 +26,8 @@ service cloud.firestore {
 
     function isRecentMsEpoch(value) {
       return isSafeMsEpoch(value)
-        && value <= request.time.toMillis() + 10 * 60 * 1000
-        && value >= request.time.toMillis() - 30 * 24 * 60 * 60 * 1000;
+        && value <= request.time.toMillis() + 24 * 60 * 60 * 1000
+        && value >= request.time.toMillis() - 365 * 24 * 60 * 60 * 1000;
     }
 
     function conversationDocPath(conversationId) {
@@ -102,7 +102,7 @@ service cloud.firestore {
       && request.resource.data.id == conversationId
       && request.resource.data.userId == request.auth.uid
       && isString(request.resource.data.title, 1, 80)
-      && isString(request.resource.data.lastMessage, 0, 300)
+      && isString(request.resource.data.lastMessage, 0, 2000)
       && isStringList(request.resource.data.tags, 8)
       && validConversationModel(request.resource.data.model)
       && isRecentMsEpoch(request.resource.data.createdAt)
@@ -127,7 +127,7 @@ service cloud.firestore {
       && request.resource.data.createdAt == resource.data.createdAt
       && changed.hasOnly(["title", "updatedAt", "lastMessage", "tags", "model"])
       && isString(request.resource.data.title, 1, 80)
-      && isString(request.resource.data.lastMessage, 0, 300)
+      && isString(request.resource.data.lastMessage, 0, 2000)
       && (
         !request.resource.data.keys().hasAny(["tags"])
         || isStringList(request.resource.data.tags, 8)
